@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · StudyFlow{% endblock %}
+{% block content %}
+<section class="welcome">
+  <div><p class="eyebrow">YOUR PERSONAL STUDY SPACE</p><h1>Make today<br><span>count.</span></h1><p class="muted">Organise your subjects, stay on top of deadlines, and keep moving forward.</p><a class="button primary" href="{{ url_for('add_task') }}">＋ Create a study task</a></div>
+  <div class="welcome-art"><div class="sun"></div><div class="book">▤</div><div class="art-note">One task at a time ✓</div></div>
+</section>
+<section class="stats">
+  <article class="stat"><span class="stat-icon purple">▦</span><div><small>Total tasks</small><strong>{{ total }}</strong></div></article>
+  <article class="stat"><span class="stat-icon orange">◷</span><div><small>Pending</small><strong>{{ pending }}</strong></div></article>
+  <article class="stat"><span class="stat-icon green">✓</span><div><small>Completed</small><strong>{{ done }}</strong></div></article>
+  <article class="stat"><span class="stat-icon blue">▤</span><div><small>Subjects</small><strong>{{ subjects }}</strong></div></article>
+</section>
+<section class="progress-card">
+  <div class="progress-head"><div><p class="eyebrow">YOUR PROGRESS</p><h2>You're building momentum</h2></div><strong class="percent">{{ progress }}%</strong></div>
+  <div class="track"><div class="bar" style="width:{{ progress }}%"></div></div>
+  <p class="muted tiny">{{ done }} of {{ total }} tasks completed</p>
+</section>
+<section class="tasks-section">
+  <div class="section-head"><div><p class="eyebrow">STUDY ORGANISER</p><h2>Your tasks</h2></div>
+    <form class="search" method="get"><input name="q" value="{{ q }}" placeholder="Search tasks or subjects"><button class="button dark" type="submit">Search</button></form>
+  </div>
+  <div class="filters">
+    <a class="{% if filter_by=='all' %}selected{% endif %}" href="{{ url_for('index',filter='all',q=q) }}">All tasks</a>
+    <a class="{% if filter_by=='pending' %}selected{% endif %}" href="{{ url_for('index',filter='pending',q=q) }}">Pending</a>
+    <a class="{% if filter_by=='completed' %}selected{% endif %}" href="{{ url_for('index',filter='completed',q=q) }}">Completed</a>
+  </div>
+  {% if tasks %}
+  <div class="task-list">
+    {% for task in tasks %}
+    <article class="task {% if task.completed %}is-done{% endif %}">
+      <form method="post" action="{{ url_for('toggle_task',task_id=task.id) }}"><button class="check" title="Mark complete/incomplete" type="submit">{% if task.completed %}✓{% endif %}</button></form>
+      <div class="task-main"><div class="task-title-row"><h3>{{ task.title }}</h3><span class="priority {{ task.priority|lower }}">{{ task.priority }}</span></div><p>{{ task.subject }} <span>·</span> Due {{ task.due_date }}</p>{% if task.notes %}<small>{{ task.notes }}</small>{% endif %}</div>
+      <div class="task-actions"><a href="{{ url_for('edit_task',task_id=task.id) }}" class="action edit">Edit</a><form method="post" action="{{ url_for('delete_task',task_id=task.id) }}" onsubmit="return confirm('Delete this task?')"><button class="action delete" type="submit">Delete</button></form></div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty"><div>✦</div><h3>No tasks here yet</h3><p>Add a task or change your search/filter.</p><a class="button primary" href="{{ url_for('add_task') }}">Add your first task</a></div>
+  {% endif %}
+  {% if done > 0 %}<form method="post" action="{{ url_for('clear_completed') }}" class="clear-form" onsubmit="return confirm('Remove all completed tasks?')"><button class="action delete" type="submit">Clear completed tasks</button></form>{% endif %}
+</section>
+{% endblock %}

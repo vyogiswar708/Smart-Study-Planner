@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} · StudyFlow{% endblock %}
+{% block content %}
+<div class="form-wrap"><a class="back" href="{{ url_for('index') }}">← Back to dashboard</a><p class="eyebrow">STAY ORGANISED</p><h1>{{ page_title }}</h1><p class="muted">Add the details below and StudyFlow will keep your plan in one place.</p>
+<form method="post" class="form-card">
+  <label>Subject name<input name="subject" value="{{ task.get('subject','') }}" placeholder="e.g. Mathematics" required></label>
+  <label>Task title<input name="title" value="{{ task.get('title','') }}" placeholder="e.g. Revise chapter 3" required></label>
+  <div class="two">
+    <label>Due date<input type="date" name="due_date" value="{{ task.get('due_date','') }}" required></label>
+    <label>Priority<select name="priority">{% for p in ['Low','Medium','High'] %}<option value="{{ p }}" {% if task.get('priority','Medium')==p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></label>
+  </div>
+  <label>Notes (optional)<textarea name="notes" rows="4" placeholder="Add a short reminder...">{{ task.get('notes','') }}</textarea></label>
+  <button class="button primary wide" type="submit">Save task →</button>
+</form></div>
+{% endblock %}
